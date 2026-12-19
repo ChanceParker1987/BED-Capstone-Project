@@ -1,5 +1,4 @@
 import express, { Express } from "express";
-import loanApplicationRoutes from "./api/v1/routes/loanApplicationRoutes";
 import errorHandler from "./api/v1/middleware/errorHandler";
 import adminRoutes from "./api/v1/routes/adminRoutes";
 import userRoutes from "./api/v1/routes/userRoutes";
@@ -23,7 +22,6 @@ if (process.env.NODE_ENV === "production") {
 }
 
 app.use(express.json());
-app.use("/api/v1/loans", loanApplicationRoutes);
 app.use("/api/v1/admin", adminRoutes);
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/assets", assetRoutes);
