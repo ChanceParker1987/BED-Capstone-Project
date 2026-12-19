@@ -1,24 +1,27 @@
 import { Asset } from "../models/assetModel";
 import { ServiceError } from "../errors/errors";
 import { HTTP_STATUS } from "../../../constants/httpConstants";
+import { db } from "../../../../config/firebaseConfig";
 
-// Temporary in-memory asset storage
-const assets: Asset[] = [];
+// Firestore assets collection
+const assetsCollection = db.collection("assets");
 
 /**
  * Retrieves all assets
  */
 export const getAllAssets = async (): Promise<Asset[]> => {
-    return assets;
+    const snapshot = await assetsCollection.get();
+
+    return snapshot.docs.map((doc) => doc.data() as Asset);
 };
 
 /**
  * Retrieves an asset by ID
  */
-export const getAssetById = (assetId: string): Asset => {
-    const asset = assets.find((asset) => asset.assetId === assetId);
+export const getAssetById = async (assetId: string): Promise<Asset> => {
+    const doc = await assetsCollection.doc(assetId).get();
 
-    if (!asset) {
+    if (!doc.exists) {
         throw new ServiceError(
             "Asset not found",
             "ASSET_NOT_FOUND",
@@ -26,7 +29,7 @@ export const getAssetById = (assetId: string): Asset => {
         );
     }
 
-    return asset;
+    return doc.data() as Asset;
 };
 
 /**
@@ -35,11 +38,10 @@ export const getAssetById = (assetId: string): Asset => {
 export const createAsset = async (
     assetData: Omit<Asset, "updatedAt">
 ): Promise<Asset> => {
-    const existingAsset = assets.find(
-        (asset) => asset.assetId === assetData.assetId
-    );
+    const docRef = assetsCollection.doc(assetData.assetId);
+    const existingAsset = await docRef.get();
 
-    if (existingAsset) {
+    if (existingAsset.exists) {
         throw new ServiceError(
             "Asset already exists",
             "ASSET_ALREADY_EXISTS",
@@ -52,7 +54,7 @@ export const createAsset = async (
         updatedAt: new Date().toISOString()
     };
 
-    assets.push(newAsset);
+    await docRef.set(newAsset);
     return newAsset;
 };
 
@@ -63,20 +65,27 @@ export const updateAsset = async (
     assetId: string,
     status: Asset["status"]
 ): Promise<Asset> => {
-    const asset = getAssetById(assetId);
+    const asset = await getAssetById(assetId);
+    const updatedAt = new Date().toISOString();
 
-    asset.status = status;
-    asset.updatedAt = new Date().toISOString();
+    await assetsCollection.doc(assetId).update({
+        status,
+        updatedAt
+    });
 
-    return asset;
+    return {
+        ...asset,
+        status,
+        updatedAt
+    };
 };
 
 /**
  * Deletes an asset
  */
 export const deleteAsset = async (assetId: string): Promise<void> => {
-    const asset = getAssetById(assetId);
-    const index = assets.indexOf(asset);
+    // Check that the asset exists before deleting
+    await getAssetById(assetId);
 
-    assets.splice(index, 1);
+    await assetsCollection.doc(assetId).delete();
 };

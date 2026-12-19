@@ -35,7 +35,7 @@ export const getAssetById = async (
 ): Promise<void> => {
     try {
         const id: string = req.params.id as string;
-        const asset: Asset = assetService.getAssetById(id);
+        const asset: Asset = await assetService.getAssetById(id);
 
         res.status(HTTP_STATUS.OK).json({
             message: "Asset retrieved",
