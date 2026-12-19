@@ -2,6 +2,10 @@ import { Router } from "express";
 import * as assetController from "../controllers/assetController";
 import authenticate from "../middleware/authenticate";
 import isAuthorized from "../middleware/authorize";
+import {
+    validateCreateAsset,
+    validateUpdateAsset
+} from "../middleware/assetValidation";
 
 const router = Router();
 
@@ -37,6 +41,7 @@ router.get(
 router.post(
     "/",
     isAuthorized({ hasRole: ["manager", "admin"] }),
+    validateCreateAsset,
     assetController.createAsset
 );
 
@@ -47,6 +52,7 @@ router.post(
 router.put(
     "/:id",
     isAuthorized({ hasRole: ["manager", "admin"] }),
+    validateUpdateAsset,
     assetController.updateAsset
 );
 
