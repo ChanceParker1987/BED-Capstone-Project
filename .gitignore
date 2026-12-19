@@ -2,6 +2,7 @@ node_modules/
 dist/
 logs/
 *.log
+coverage/
 
 # Firebase credentials
 serviceAccountKey.json

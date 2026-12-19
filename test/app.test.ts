@@ -4,6 +4,9 @@ import app from "../src/app";
 jest.mock("../config/firebaseConfig", () => ({
     auth: {
         verifyIdToken: jest.fn()
+    },
+    db: {
+        collection: jest.fn(() => ({}))
     }
 }));
 
