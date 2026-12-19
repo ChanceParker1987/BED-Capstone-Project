@@ -3,6 +3,7 @@ import loanApplicationRoutes from "./api/v1/routes/loanApplicationRoutes";
 import errorHandler from "./api/v1/middleware/errorHandler";
 import adminRoutes from "./api/v1/routes/adminRoutes";
 import userRoutes from "./api/v1/routes/userRoutes";
+import assetRoutes from "./api/v1/routes/assetRoutes";
 import {
     accessLogger,
     errorLogger,
@@ -25,6 +26,7 @@ app.use(express.json());
 app.use("/api/v1/loans", loanApplicationRoutes);
 app.use("/api/v1/admin", adminRoutes);
 app.use("/api/v1/users", userRoutes);
+app.use("/api/v1/assets", assetRoutes);
 
 app.get("/api/v1/health", (req, res) => {
     res.json({
